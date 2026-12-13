@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;padding:0;background:transparent;overflow:hidden;-webkit-user-select:none;user-select:none;cursor:default}
+  body{padding:6px}
+  .calc{width:206px;background:#d3d3d5;border:1px solid #b9b9bb;border-radius:7px;padding:6px 7px 8px;
+        box-shadow:0 3px 9px rgba(0,0,0,.35);font-family:Arial,Helvetica,sans-serif;outline:2px solid transparent;outline-offset:0}
+  body.focused .calc{outline-color:#2f6fd0}
+  .top{height:24px;display:flex;justify-content:flex-end;align-items:center;margin-bottom:5px}
+  .x{width:21px;height:19px;border:1.5px solid #222;border-radius:4px;background:#e4e4e6;display:flex;align-items:center;justify-content:center}
+  .x svg{display:block}
+  .x:active{background:#c8c8ca}
+  .disp{position:relative;height:33px;background:#fff;border-radius:4px;margin-bottom:6px;display:flex;align-items:center;justify-content:flex-end;
+        padding:0 7px;font-weight:bold;font-size:22px;color:#000;letter-spacing:.3px;box-sizing:border-box}
+  .m{position:absolute;left:7px;font-size:15px;font-weight:bold;visibility:hidden}
+  .m.on{visibility:visible}
+  .grid{display:grid;grid-template-columns:repeat(5,38px);grid-auto-rows:31px;gap:4px}
+  .b{border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;
+     border:1px solid rgba(0,0,0,.25);box-sizing:border-box;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+  .b:active{filter:brightness(.82)}
+  .d{background:#fff;color:#111;border-color:#9a9a9c;box-shadow:inset 0 -1px 0 rgba(0,0,0,.08)}
+  .n{background:#1f4a68}            /* navy: MR MC M+ = */
+  .l{background:#3c77a5}            /* blue: ( ) ÷ × − + √ ± */
+  .o{background:#d0692b}            /* orange: C CE */
+  .xfer{margin-top:5px;height:30px;border-radius:5px;background:#6e6f71;color:#fff;font-family:"Open Sans","Segoe UI",Helvetica,Arial,sans-serif;
+        font-weight:600;font-size:17px;display:flex;align-items:center;justify-content:center;letter-spacing:.2px;border:1px solid rgba(0,0,0,.25);box-sizing:border-box}
+  .xfer:active{filter:brightness(.85)}
+  .xfer.done{background:#5a5b5d}
+</style></head>
+<body>
+<div class="calc">
+  <div class="top" data-tauri-drag-region><div class="x" id="close"><svg width="13" height="13" viewBox="0 0 13 13"><path d="M1.5 1.5l10 10M11.5 1.5l-10 10" stroke="#111" stroke-width="1.6"/></svg></div></div>
+  <div class="disp"><span class="m" id="m">M</span><span id="out">0.</span></div>
+  <div class="grid">
+    <div class="b n" data-k="MR">MR</div><div class="b n" data-k="MC">MC</div><div class="b n" data-k="M+">M+</div><div class="b l" data-k="(">(</div><div class="b l" data-k=")">)</div>
+    <div class="b d" data-k="7">7</div><div class="b d" data-k="8">8</div><div class="b d" data-k="9">9</div><div class="b l" data-k="/">÷</div><div class="b o" data-k="C">C</div>
+    <div class="b d" data-k="4">4</div><div class="b d" data-k="5">5</div><div class="b d" data-k="6">6</div><div class="b l" data-k="*">×</div><div class="b o" data-k="CE">CE</div>
+    <div class="b d" data-k="1">1</div><div class="b d" data-k="2">2</div><div class="b d" data-k="3">3</div><div class="b l" data-k="-">−</div><div class="b l" data-k="sqrt" style="font-weight:bold">√</div>
+    <div class="b l" data-k="neg">±</div><div class="b d" data-k="0">0</div><div class="b d" data-k=".">.</div><div class="b l" data-k="+">+</div><div class="b n" data-k="=">=</div>
+  </div>
+  <div class="xfer" id="xfer">Transfer Display</div>
+</div>
+<script>
+// ETS rules: order of operations (parens, √, ×÷, +−), 8-digit display,
+// ERROR above 99,999,999 or for ÷0 / √negative (only C clears it), positive < 1e-7 shows 0.
+let tokens=[], entry=null, value=0, err=false, mem=null, fresh=true;
+const out=document.getElementById('out'), mEl=document.getElementById('m');
+// Native bridge: Mac app (WKWebView) or Windows app (Tauri).
+const post=(m)=>{
+  if(window.__TAURI__){const inv=window.__TAURI__.core.invoke;
+    if(m==='hide') inv('hide'); else if(m.startsWith('copy:')) inv('copy',{text:m.slice(5)}); return;}
+  try{webkit.messageHandlers.native.postMessage(m)}catch(e){}
+};
+
+function fmtNum(v){
+  if(!isFinite(v)||Math.abs(v)>99999999) return null;
+  if(v>0&&v<1e-7) return '0.'; if(v<0&&v>-1e-7) return '0.';
+  const a=Math.abs(v), intDigits=Math.max(1,Math.floor(a).toString().length);
+  let s=a.toFixed(Math.max(0,8-intDigits));
+  if(s.includes('.')) s=s.replace(/0+$/,'');
+  if(Math.round(parseFloat(s))>99999999) return null;
+  let [i,d='']=s.split('.');
+  i=i.replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  if(i===''||i==='0'&&d===''&&a===0) {}
+  return (v<0&&parseFloat(s)!==0?'-':'')+i+'.'+d;
+}
+function fmtEntry(e){
+  let neg=e.startsWith('-'); if(neg) e=e.slice(1);
+  let [i,d]=e.split('.'); i=(i||'0').replace(/^0+(?=\d)/,'').replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  return (neg?'-':'')+i+'.'+(d??'');
+}
+function render(){
+  mEl.classList.toggle('on',mem!==null);
+  if(err){out.textContent='ERROR';return}
+  out.textContent = entry!==null ? fmtEntry(entry) : fmtNum(value);
+}
+function setVal(v){ if(fmtNum(v)===null){err=true} value=v; }
+function cur(){ return entry!==null?parseFloat(entry||'0'):value }
+const prec={'+':1,'-':1,'*':2,'/':2};
+function evalTokens(t){
+  const out=[],ops=[];
+  for(const x of t){
+    if(typeof x==='number') out.push(x);
+    else if(x==='(') ops.push(x);
+    else if(x===')'){ while(ops.length&&ops.at(-1)!=='(') out.push(ops.pop()); ops.pop(); }
+    else { while(ops.length&&ops.at(-1)!=='('&&prec[ops.at(-1)]>=prec[x]) out.push(ops.pop()); ops.push(x); }
+  }
+  while(ops.length){const o=ops.pop(); if(o!=='(') out.push(o)}
+  const st=[];
+  for(const x of out){
+    if(typeof x==='number'){st.push(x);continue}
+    const b=st.pop(), a=st.pop();
+    if(a===undefined||b===undefined) return NaN;
+    if(x==='/'&&b===0) return NaN;
+    st.push(x==='+'?a+b:x==='-'?a-b:x==='*'?a*b:a/b);
+  }
+  return st.length?st.at(-1):0;
+}
+const lastTok=()=>tokens.at(-1);
+const isOp=x=>x in prec;
+function commitEntry(){
+  if(entry!==null){ tokens.push(parseFloat(entry||'0')); value=parseFloat(entry||'0'); entry=null; }
+  else if(tokens.length===0||isOp(lastTok())||lastTok()==='(') tokens.push(value);
+}
+function openDepth(){let d=0;for(const t of tokens){if(t==='(')d++;else if(t===')')d--}return d}
+
+function press(k){
+  if(err&&k!=='C'&&k!=='MC') return;
+  if(/^[0-9]$/.test(k)){
+    if(entry===null||fresh&&entry===null){ if(tokens.length&&typeof lastTok()==='number'&&!fresh) {} }
+    if(entry===null){ if(fresh&&tokens.length&&typeof lastTok()==='number') tokens.pop(); entry=''; }
+    const digits=entry.replace(/[^0-9]/g,'').replace(/^0+/,'').length;
+    if(digits>=8) return;
+    entry = (entry==='0'?'':entry==='-0'?'-':entry)+k; fresh=false;
+  } else if(k==='.'){
+    if(entry===null){ if(fresh&&tokens.length&&typeof lastTok()==='number') tokens.pop(); entry='0'; }
+    if(!entry.includes('.')) entry=(entry===''||entry==='-'?entry+'0':entry)+'.';
+    fresh=false;
+  } else if(isOp(k)){
+    if(entry===null && tokens.length && isOp(lastTok())) tokens[tokens.length-1]=k;
+    else { if(entry===null && typeof lastTok()==='number'){} else commitEntry(); tokens.push(k); }
+    fresh=false;
+  } else if(k==='('){
+    if(entry!==null||typeof lastTok()==='number') return;
+    tokens.push('('); fresh=false;
+  } else if(k===')'){
+    if(openDepth()<=0) return;
+    commitEntry();
+    let i=tokens.lastIndexOf('(');
+    const inner=evalTokens(tokens.slice(i+1));
+    tokens.splice(i); if(isNaN(inner)){err=true;render();return}
+    tokens.push(inner); setVal(inner);
+  } else if(k==='='){
+    if(tokens.length===0&&entry===null) {render();return}
+    commitEntry();
+    while(openDepth()>0) tokens.push(')');
+    if(isOp(lastTok())) tokens.pop();
+    const r=evalTokens(tokens);
+    tokens=[]; if(isNaN(r)){err=true;render();return}
+    setVal(r); tokens=[r]; fresh=true;
+  } else if(k==='sqrt'){
+    const v=cur(); if(v<0){err=true;render();return}
+    const r=Math.sqrt(v);
+    if(entry!==null){ entry=null; }
+    else if(typeof lastTok()==='number') tokens.pop();
+    tokens.push(r); setVal(r); entry=null; fresh=true;
+  } else if(k==='neg'){
+    if(entry!==null){ entry=entry.startsWith('-')?entry.slice(1):'-'+entry; }
+    else { const v=-value; if(typeof lastTok()==='number') tokens[tokens.length-1]=v; else {tokens.push(v)} value=v; fresh=true; }
+  } else if(k==='CE'){
+    entry='0'; fresh=false;
+  } else if(k==='C'){
+    tokens=[];entry=null;value=0;err=false;fresh=true;
+  } else if(k==='M+'){
+    mem=(mem??0)+cur();
+  } else if(k==='MC'){ mem=null;
+  } else if(k==='MR'){
+    if(mem===null) return;
+    if(typeof lastTok()==='number'&&entry===null) tokens.pop();
+    entry=String(mem); fresh=false;
+  }
+  render();
+}
+document.querySelectorAll('.b').forEach(b=>b.addEventListener('mousedown',e=>{e.preventDefault();press(b.dataset.k)}));
+document.getElementById('close').addEventListener('mousedown',()=>post('hide'));
+const xf=document.getElementById('xfer');
+xf.addEventListener('mousedown',()=>{ if(err) return; post('copy:'+out.textContent.replace(/,/g,'').replace(/\.$/,'')); xf.classList.add('done'); setTimeout(()=>xf.classList.remove('done'),180)});
+document.addEventListener('keydown',e=>{
+  if(e.metaKey) return;
+  const map={'Enter':'=','=':'=','/':'/','*':'*','x':'*','-':'-','+':'+','.':'.','(':'(',')':')','Escape':'hide'};
+  let k=/^[0-9]$/.test(e.key)?e.key:map[e.key];
+  if(k==='hide'){post('hide');return}
+  if(k){e.preventDefault();press(k)}
+});
+window.addEventListener('focus',()=>document.body.classList.add('focused'));
+window.addEventListener('blur',()=>document.body.classList.remove('focused'));
+render();
+</script>
+</body></html>

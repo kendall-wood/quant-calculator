@@ -1,0 +1,10 @@
+{
+  "name": "quant-calculator",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "prep": "node -e \"const f=require('fs');f.mkdirSync('dist',{recursive:true});f.copyFileSync('../calc.html','dist/index.html')\"",
+    "tauri": "tauri"
+  },
+  "devDependencies": { "@tauri-apps/cli": "^2" }
+}

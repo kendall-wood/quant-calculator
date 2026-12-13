@@ -1,0 +1,7 @@
+.DS_Store
+dist/
+mac/build/
+windows/dist/
+windows/node_modules/
+windows/src-tauri/target/
+windows/src-tauri/gen/
