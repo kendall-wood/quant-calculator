@@ -12,11 +12,15 @@
   iframe{border:0;width:234px;height:302px;display:block}
   h1{font-size:20px;font-weight:600;margin:28px 0 4px}
   p{margin:0;color:#6b6b70}
-  .dl{display:inline-block;margin-top:24px;background:#1f4a68;color:#fff;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:10px}
+  .dls{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap;justify-content:center}
+  .tabs{margin-top:40px;display:flex;gap:4px;background:#f1f1f3;border-radius:9px;padding:3px}
+  .tabs button{border:0;background:none;font:inherit;font-size:14px;color:#6b6b70;padding:5px 14px;border-radius:7px;cursor:pointer}
+  .tabs button.on{background:#fff;color:#1b1b1d;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .dl{display:inline-block;width:236px;white-space:nowrap;text-align:center;background:#1f4a68;color:#fff;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:10px}
   .dl:hover{background:#285b7f}
   .small{font-size:14px;margin-top:14px;max-width:340px}
   .small a{color:inherit}
-  ol{list-style:none;padding:0;margin:36px 0 0;width:100%;max-width:400px;text-align:left;counter-reset:s;display:grid;gap:26px}
+  ol{list-style:none;padding:0;margin:24px 0 0;width:100%;max-width:400px;text-align:left;counter-reset:s;display:grid;gap:26px}
   ol li{counter-increment:s;display:grid;grid-template-columns:26px 1fr;column-gap:6px;color:#1b1b1d}
   ol li::before{content:counter(s);font-weight:600;color:#9a9aa0;font-variant-numeric:tabular-nums}
   ol li .ui{grid-column:2;margin-top:10px}
@@ -47,8 +51,11 @@
   <iframe src="calc.html" title="Quant Calculator"></iframe>
   <h1>Quant Calculator</h1>
   <p>The GRE calculator, floating over your other windows.</p>
-  <a class="dl" id="dl" href="#">Download for Mac</a>
-  <p class="small"><a href="#" id="sw"></a></p>
+  <div class="dls">
+    <a class="dl" id="dl-mac" href="#">Download for Mac</a>
+    <a class="dl" id="dl-win" href="#">Download for Windows</a>
+  </div>
+  <div class="tabs" id="tabs"><button data-k="mac">Mac</button><button data-k="win">Windows</button></div>
   <ol id="how"></ol>
   <footer>Not affiliated with ETS.</footer>
 <script>
@@ -72,14 +79,20 @@ const OS={
     ['Press these keys any time to show or hide the calculator.',
      '<div><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>G</kbd></div>']]}
 };
+const how=document.getElementById('how');
 function show(k){
-  const o=OS[k],other=k==='mac'?'win':'mac';
-  dl.textContent='Download for '+o.n; dl.href=o.f;
-  how.innerHTML=o.how.map(([t,ui])=>'<li><span>'+t+'</span>'+(ui?'<div class="ui">'+ui+'</div>':'')+'</li>').join('');
-  sw.textContent='Get it for '+OS[other].n; sw.onclick=e=>{e.preventDefault();show(other)};
+  how.innerHTML=OS[k].how.map(([t,ui])=>'<li><span>'+t+'</span>'+(ui?'<div class="ui">'+ui+'</div>':'')+'</li>').join('');
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
 }
+document.getElementById('dl-mac').href=OS.mac.f;
+document.getElementById('dl-win').href=OS.win.f;
+document.getElementById('dl-mac').addEventListener('click',()=>show('mac'));
+document.getElementById('dl-win').addEventListener('click',()=>show('win'));
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.k));
 const ua=navigator.userAgent;
-if(/iPhone|Android|Mobile/i.test(ua)){dl.style.display='none';how.outerHTML='<p class="small">Open this page on a computer to download it.</p>';sw.parentNode.remove()}
-else show(/Win/i.test(navigator.platform)||/Windows/i.test(ua)?'win':'mac');
+if(/iPhone|Android|Mobile/i.test(ua)){
+  document.querySelector('.dls').outerHTML='<p class="small">Open this page on a computer to download it.</p>';
+  document.getElementById('tabs').remove(); how.remove();
+} else show(/Win/i.test(navigator.platform)||/Windows/i.test(ua)?'win':'mac');
 </script>
 </body></html>
