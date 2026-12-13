@@ -1,0 +1,16 @@
+# Runs the real Windows installer on a GitHub Windows machine and screenshots each screen
+# (SmartScreen, installer, finished app) for the download page.
+name: windows-screenshots
+on: workflow_dispatch
+jobs:
+  shots:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install like a visitor and capture screens
+        shell: powershell
+        run: ./.github/scripts/win-shots.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win-shots
+          path: shots/*.png
