@@ -43,14 +43,14 @@ fi
 if [[ $MODE == dist ]]; then
   mkdir -p ../dist; ZIP=../dist/Quant-Calculator-Mac.zip; rm -f "$ZIP"
   ditto -c -k --keepParent "$APP" "$ZIP"
-  if [[ -n $DEVID ]]; then
+  if [[ -n $DEVID ]] && xcrun notarytool history --keychain-profile quantcalc >/dev/null 2>&1; then
     # one-time setup: xcrun notarytool store-credentials quantcalc --apple-id <email> --team-id H9RD8ZZXHD
     xcrun notarytool submit "$ZIP" --keychain-profile quantcalc --wait
     xcrun stapler staple "$APP"
     rm -f "$ZIP"; ditto -c -k --keepParent "$APP" "$ZIP"
     spctl -a -vv "$APP"
   else
-    echo "NOTE: no Developer ID certificate — this zip will show the 'unverified app' warning."
+    echo "NOTE: signed=${DEVID:-no}, but not notarized (no 'quantcalc' notary profile) — downloads will still warn."
   fi
   echo "built $ZIP"
 else

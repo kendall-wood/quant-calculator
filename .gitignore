@@ -5,3 +5,4 @@ windows/dist/
 windows/node_modules/
 windows/src-tauri/target/
 windows/src-tauri/gen/
+.vercel
