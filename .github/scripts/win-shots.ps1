@@ -35,7 +35,8 @@ Set-Content -Path $dl -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3
 Start-Process explorer.exe "/select,`"$dl`""
 Start-Sleep 4; Shot 'explorer'
 # open it the way a person would (ShellExecute)
-Start-Process $dl
+# open it the way a double-click does, without waiting on it
+Start-Process cmd.exe -ArgumentList '/c','start','""',"`"$dl`"" -WindowStyle Hidden
 Start-Sleep 6; Shot 'after-open'
 Get-Process | Where-Object { $_.MainWindowTitle } | ForEach-Object { Write-Host "window: $($_.ProcessName) - $($_.MainWindowTitle)" }
 if (Click 'More info') { Start-Sleep 2; Shot 'smartscreen-more'; Click 'Run anyway' | Out-Null; Start-Sleep 5; Shot 'after-run-anyway' }
