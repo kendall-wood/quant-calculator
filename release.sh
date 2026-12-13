@@ -12,3 +12,5 @@ git add -A && git commit -qm "v$V" && git tag "v$V" && git push -q && git push -
 gh release create "v$V" --title "v$V" --notes "Download from the website, or grab the file for your computer below." 2>/dev/null || true
 gh release upload "v$V" dist/Quant-Calculator-Mac.zip --clobber
 echo "Release v$V: Mac uploaded; Windows is building on GitHub Actions."
+# Download page (vercel.app alias must be re-pointed on each deploy)
+(cd site && URL=$(vercel deploy --prod --yes 2>/dev/null | grep -o 'https://[^ ]*vercel.app' | head -1) && vercel alias set "$URL" gre-quant-calculator.vercel.app >/dev/null && echo "Site: https://gre-quant-calculator.vercel.app")
