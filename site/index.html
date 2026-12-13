@@ -9,8 +9,7 @@
   html,body{height:100%}
   body{margin:0;background:#fff;color:#1b1b1d;font:16px/1.5 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
        display:flex;flex-direction:column;align-items:center;text-align:center;padding:64px 20px 32px}
-  .calcwrap{position:relative;width:234px;height:302px}
-  .calcwrap iframe{border:0;width:234px;height:302px;display:block;position:absolute;left:0;top:0;transform-origin:0 0}
+  #calc{border:0;width:242px;height:310px;display:block;flex:none}
   h1{font-size:20px;font-weight:600;margin:28px 0 4px}
   p{margin:0;color:#6b6b70}
   .dls{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap;justify-content:center}
@@ -53,7 +52,7 @@
   footer{margin-top:48px;font-size:12px;color:#9a9aa0}
 </style></head>
 <body>
-  <div class="calcwrap" id="calcwrap"><iframe id="calc" src="calc.html" title="Quant Calculator" scrolling="no"></iframe></div>
+  <iframe id="calc" src="calc.html" title="Quant Calculator" scrolling="no"></iframe>
   <h1>Quant Calculator</h1>
   <p>The GRE calculator, floating over your other windows.</p>
   <div class="dls">
@@ -80,16 +79,7 @@ const OS={
     ['Show or hide it any time from any app.','<div class="keys">'+WINKEYS+'</div>']]}
 };
 const how=document.getElementById('how');
-// Calculator: natural size comes from the frame itself; shown larger, scaled to the window.
-let nat=[234,302];
-function fitCalc(){
-  const k=1;
-  const f=document.getElementById('calc'), w=document.getElementById('calcwrap');
-  f.style.width=nat[0]+'px'; f.style.height=nat[1]+'px'; f.style.transform='scale('+k+')';
-  w.style.width=nat[0]*k+'px'; w.style.height=nat[1]*k+'px';
-}
-addEventListener('message',e=>{ if(e.data&&e.data.calcSize){ nat=e.data.calcSize; fitCalc(); } });
-addEventListener('resize',fitCalc); fitCalc();
+
 function show(k){
   how.innerHTML=OS[k].how.map(([t,ui])=>'<li><span>'+t+'</span>'+(ui?'<div class="ui">'+ui+'</div>':'')+'</li>').join('');
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
