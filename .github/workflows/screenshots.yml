@@ -8,9 +8,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install like a visitor and capture screens
+        timeout-minutes: 6
+        continue-on-error: true
         shell: powershell
         run: ./.github/scripts/win-shots.ps1
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: win-shots
           path: shots/*.png

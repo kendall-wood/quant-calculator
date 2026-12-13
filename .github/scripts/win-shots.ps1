@@ -14,7 +14,12 @@ function Shot($name) {
 function Click($label) {
   $root = [System.Windows.Automation.AutomationElement]::RootElement
   $cond = New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::NameProperty), $label
-  $el = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond)
+  $el = $null
+  foreach ($w in $root.FindAll([System.Windows.Automation.TreeScope]::Children, [System.Windows.Automation.Condition]::TrueCondition)) {
+    if ($w.Current.Name -match 'Explorer|Program Manager|Taskbar') { continue }
+    $el = $w.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond)
+    if ($el) { break }
+  }
   if ($el) {
     try { $el.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); Write-Host "clicked $label"; return $true }
     catch { try { $el.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select(); return $true } catch {} }
@@ -32,6 +37,7 @@ Start-Sleep 4; Shot 'explorer'
 # open it the way a person would (ShellExecute)
 Start-Process $dl
 Start-Sleep 6; Shot 'after-open'
+Get-Process | Where-Object { $_.MainWindowTitle } | ForEach-Object { Write-Host "window: $($_.ProcessName) - $($_.MainWindowTitle)" }
 if (Click 'More info') { Start-Sleep 2; Shot 'smartscreen-more'; Click 'Run anyway' | Out-Null; Start-Sleep 5; Shot 'after-run-anyway' }
 foreach ($label in 'Next >','Install','Next >','Install') { if (Click $label) { Start-Sleep 6; Shot ("installer-" + $label.Replace(' >','').Replace(' ','')) } }
 Start-Sleep 4; Shot 'finish'
