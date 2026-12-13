@@ -1,85 +1,44 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Quant Calculator — the GRE calculator, on your computer</title>
-<meta name="description" content="A free practice copy of the GRE on-screen calculator that floats above every window. Mac and Windows.">
+<title>Quant Calculator</title>
+<meta name="description" content="A practice copy of the GRE on-screen calculator that stays on top of your other windows. Mac and Windows.">
 <link rel="icon" href="icon.png">
 <style>
-  :root{--ink:#1b1b1d;--mute:#5d5d62;--line:#dcdcdf;--navy:#1f4a68;--bg:#f3f3f5}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
-  main{max-width:880px;margin:0 auto;padding:72px 24px 56px;display:grid;grid-template-columns:1fr 250px;gap:56px;align-items:start}
-  h1{font-size:44px;line-height:1.08;letter-spacing:-.02em;margin:0 0 16px;font-weight:700}
-  .lede{font-size:19px;color:var(--mute);margin:0 0 32px;max-width:30em}
-  .dl{display:inline-flex;align-items:center;gap:12px;background:var(--navy);color:#fff;text-decoration:none;font-size:20px;font-weight:600;
-      padding:16px 28px;border-radius:12px;transition:filter .15s}
-  .dl:hover{filter:brightness(1.15)}
-  .dl:active{filter:brightness(.9)}
-  .dl svg{width:20px;height:20px}
-  .other{margin:14px 0 0;font-size:15px;color:var(--mute)}
-  .other a{color:inherit}
-  ol{list-style:none;padding:0;margin:44px 0 0;display:grid;gap:18px;counter-reset:s}
-  ol li{counter-increment:s;display:grid;grid-template-columns:32px 1fr;gap:8px;font-size:18px}
-  ol li::before{content:counter(s);font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
-  kbd{font:inherit;font-weight:600;white-space:nowrap}
-  .note{margin-top:28px;font-size:15px;color:var(--mute);border-top:1px solid var(--line);padding-top:18px;max-width:34em}
-  .try{position:sticky;top:48px;text-align:center}
-  .try iframe{border:0;width:234px;height:302px;display:block;margin:0 auto}
-  .try p{font-size:14px;color:var(--mute);margin:10px 0 0}
-  footer{max-width:880px;margin:0 auto;padding:24px;font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
-  .phone{display:none}
-  @media (max-width:760px){main{grid-template-columns:1fr;padding-top:40px;gap:40px}h1{font-size:34px}.try{position:static}}
+  html,body{height:100%}
+  body{margin:0;background:#fff;color:#1b1b1d;font:16px/1.5 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+       display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 20px}
+  iframe{border:0;width:234px;height:302px;display:block}
+  h1{font-size:20px;font-weight:600;margin:28px 0 4px}
+  p{margin:0;color:#6b6b70}
+  .dl{display:inline-block;margin-top:24px;background:#1f4a68;color:#fff;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:10px}
+  .dl:hover{background:#285b7f}
+  .small{font-size:14px;margin-top:14px;max-width:340px}
+  .small a{color:inherit}
+  footer{position:fixed;bottom:16px;left:0;right:0;font-size:12px;color:#9a9aa0}
 </style></head>
 <body>
-<main>
-  <section>
-    <h1>The GRE calculator, on your computer.</h1>
-    <p class="lede">A free practice copy of the on-screen calculator from the GRE. It floats above every window, so you can use it while you study.</p>
-
-    <div id="computer">
-      <a class="dl" id="dl" href="#"><span>Download for <span id="osname">your computer</span></span>
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 17h12"/></svg></a>
-      <p class="other" id="other"></p>
-      <ol id="steps"></ol>
-      <p class="note" id="note"></p>
-    </div>
-    <p class="phone" id="phone">This one is for computers. Open this page on your Mac or PC to get it.</p>
-  </section>
-
-  <aside class="try">
-    <iframe src="calc.html" title="Try the calculator"></iframe>
-    <p>Try it right here.</p>
-  </aside>
-</main>
-<footer>Not affiliated with or endorsed by ETS. GRE is a registered trademark of ETS.</footer>
-
+  <iframe src="calc.html" title="Quant Calculator"></iframe>
+  <h1>Quant Calculator</h1>
+  <p>The GRE calculator, floating over your other windows.</p>
+  <a class="dl" id="dl" href="#">Download for Mac</a>
+  <p class="small" id="how"></p>
+  <p class="small"><a href="#" id="sw"></a></p>
+  <footer>Not affiliated with ETS.</footer>
 <script>
-const BASE='https://github.com/kendall-wood/quant-calculator/releases/latest/download/';
+const B='https://github.com/kendall-wood/quant-calculator/releases/latest/download/';
 const OS={
-  mac:{name:'Mac',file:BASE+'Quant-Calculator-Mac.zip',steps:[
-    'Click the download button.',
-    'Open the file in your Downloads. If your Mac asks, click <b>Open</b>.',
-    'The calculator appears. Press <kbd>Control Option G</kbd> any time to show or hide it.'],
-    note:'If your Mac says it can\'t check the app, open <b>System Settings → Privacy &amp; Security</b>, scroll down, and click <b>Open Anyway</b>. Needs macOS 13 or newer.'},
-  win:{name:'Windows',file:BASE+'Quant-Calculator-Windows.exe',steps:[
-    'Click the download button.',
-    'Open the file and click <b>Install</b>.',
-    'The calculator appears. Press <kbd>Ctrl Alt G</kbd> any time to show or hide it.'],
-    note:'If Windows says it protected your PC, click <b>More info</b>, then <b>Run anyway</b>. Works on Windows 10 and 11.'}
+  mac:{n:'Mac',f:B+'Quant-Calculator-Mac.zip',how:'Open it from Downloads. Show or hide it with Control Option G. If your Mac blocks it, go to System Settings → Privacy &amp; Security → Open Anyway.'},
+  win:{n:'Windows',f:B+'Quant-Calculator-Windows.exe',how:'Open it and click Install. Show or hide it with Ctrl Alt G. If Windows warns you, click More info → Run anyway.'}
 };
-const ua=navigator.userAgent, plat=(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'';
-const phone=/iPhone|iPad|Android|Mobile/i.test(ua)&&!/Macintosh/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
-const isWin=/Win/i.test(plat)||/Windows/i.test(ua);
 function show(k){
-  const o=OS[k], other=k==='mac'?'win':'mac';
-  document.getElementById('osname').textContent=o.name;
-  document.getElementById('dl').href=o.file;
-  document.getElementById('steps').innerHTML=o.steps.map(s=>'<li><span>'+s+'</span></li>').join('');
-  document.getElementById('note').innerHTML=o.note;
-  document.getElementById('other').innerHTML='On '+OS[other].name+'? <a href="#" id="sw">Get the '+OS[other].name+' version</a>';
-  document.getElementById('sw').onclick=e=>{e.preventDefault();show(other)};
+  const o=OS[k],other=k==='mac'?'win':'mac';
+  dl.textContent='Download for '+o.n; dl.href=o.f; how.innerHTML=o.how;
+  sw.textContent='Get it for '+OS[other].n; sw.onclick=e=>{e.preventDefault();show(other)};
 }
-if(phone){document.getElementById('computer').style.display='none';document.getElementById('phone').style.display='block'}
-show(isWin?'win':'mac');
+const ua=navigator.userAgent;
+if(/iPhone|Android|Mobile/i.test(ua)){dl.style.display='none';how.textContent='Open this page on a computer to download it.';sw.parentNode.remove()}
+else show(/Win/i.test(navigator.platform)||/Windows/i.test(ua)?'win':'mac');
 </script>
 </body></html>
