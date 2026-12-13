@@ -9,7 +9,8 @@
   html,body{height:100%}
   body{margin:0;background:#fff;color:#1b1b1d;font:16px/1.5 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
        display:flex;flex-direction:column;align-items:center;text-align:center;padding:64px 20px 32px}
-  iframe{border:0;width:234px;height:302px;display:block}
+  .calcwrap{position:relative;width:234px;height:302px}
+  .calcwrap iframe{border:0;width:234px;height:302px;display:block;position:absolute;left:0;top:0;transform-origin:0 0}
   h1{font-size:20px;font-weight:600;margin:28px 0 4px}
   p{margin:0;color:#6b6b70}
   .dls{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap;justify-content:center}
@@ -20,10 +21,14 @@
   .dl:hover{background:#285b7f}
   .small{font-size:14px;margin-top:14px;max-width:340px}
   .small a{color:inherit}
-  ol{list-style:none;padding:0;margin:24px 0 0;width:100%;max-width:400px;text-align:left;counter-reset:s;display:grid;gap:26px}
-  ol li{counter-increment:s;display:grid;grid-template-columns:26px 1fr;column-gap:6px;color:#1b1b1d}
+  ol{list-style:none;padding:0;margin:28px 0 0;width:100%;max-width:600px;text-align:left;counter-reset:s;display:grid;gap:40px}
+  ol li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;color:#1b1b1d;font-size:16px}
   ol li::before{content:counter(s);font-weight:600;color:#9a9aa0;font-variant-numeric:tabular-nums}
-  ol li .ui{grid-column:2;margin-top:10px}
+  ol li .ui{grid-column:2;margin-top:14px}
+  .shot{display:block;width:100%;border-radius:10px;border:1px solid #e4e4e8}
+  .shot.alert{width:300px;max-width:100%;border:0}
+  .keys{display:flex;align-items:center;gap:6px;color:#9a9aa0}
+  kbd small{display:block;font-size:11px;font-weight:400;color:#6b6b70;line-height:1.1}
   kbd{display:inline-block;min-width:26px;padding:2px 7px;border:1px solid #d6d6da;border-bottom-width:2px;border-radius:6px;font-family:inherit;font-weight:600;font-size:13px;line-height:1.4;text-align:center;background:#fafafa}
   .card{border:1px solid #e4e4e8;border-radius:12px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.06);font-size:13px;overflow:hidden}
   .file{display:flex;align-items:center;gap:10px;padding:10px 12px}
@@ -48,7 +53,7 @@
   footer{margin-top:48px;font-size:12px;color:#9a9aa0}
 </style></head>
 <body>
-  <iframe src="calc.html" title="Quant Calculator"></iframe>
+  <div class="calcwrap" id="calcwrap"><iframe id="calc" src="calc.html" title="Quant Calculator" scrolling="no"></iframe></div>
   <h1>Quant Calculator</h1>
   <p>The GRE calculator, floating over your other windows.</p>
   <div class="dls">
@@ -60,26 +65,31 @@
   <footer>Not affiliated with ETS.</footer>
 <script>
 const B='https://github.com/kendall-wood/quant-calculator/releases/latest/download/';
+const MACKEYS='<kbd><small>⌃</small>control</kbd> <kbd><small>⌥</small>option</kbd> <kbd>G</kbd>';
+const WINKEYS='<kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>G</kbd>';
 const OS={
   mac:{n:'Mac',f:B+'Quant-Calculator-Mac.zip',how:[
-    ['Click download. The file goes to your Downloads folder.',
-     '<div class="card file"><img src="icon.png" alt=""><b>Quant-Calculator-Mac.zip</b><span>Downloads</span></div>'],
-    ['Double-click it. The app moves itself into Applications and opens.',''],
-    ['If your Mac says it can\'t check the app, open System Settings, go to Privacy &amp; Security, scroll down, and click Open Anyway.',
-     '<div class="card mac"><div class="t">Security</div><div class="row"><span>“Quant Calculator” was blocked to protect your Mac.</span><span class="btn hl">Open Anyway</span></div></div>'],
-    ['Press these keys any time to show or hide the calculator.',
-     '<div><kbd>Control</kbd> <kbd>Option</kbd> <kbd>G</kbd></div>']]},
+    ['Click Download for Mac. The file lands in your Downloads folder.','<img class="shot" src="img/mac-downloads.png" alt="Quant-Calculator-Mac.zip in the Downloads folder">'],
+    ['Double-click it. If your Mac says it wasn’t opened, click <b>Done</b>.','<img class="shot alert" src="img/mac-blocked.png" alt="“Quant Calculator” Not Opened alert">'],
+    ['Open System Settings, click Privacy &amp; Security, scroll to the bottom, and click <b>Open Anyway</b>, then confirm. The calculator opens and moves itself into Applications.','<img class="shot" src="img/mac-openanyway.png" alt="Open Anyway in Privacy &amp; Security">'],
+    ['Show or hide it any time from any app.','<div class="keys">'+MACKEYS+'</div>']]},
   win:{n:'Windows',f:B+'Quant-Calculator-Windows.exe',how:[
-    ['Click download, then open the file.',
-     '<div class="card file"><img src="icon.png" alt=""><b>Quant-Calculator-Windows.exe</b><span>Downloads</span></div>'],
-    ['If Windows says it protected your PC, click More info, then Run anyway.',
-     '<div class="card smart"><div class="t">Windows protected your PC</div><u>More info</u><div class="end"><span class="btn hl">Run anyway</span><span class="btn">Don\'t run</span></div></div>'],
-    ['Click Install. The calculator opens when it\'s done.',
-     '<div class="card inst"><img src="icon.png" alt=""><span>Quant Calculator Setup</span><span class="btn hl">Install</span></div>'],
-    ['Press these keys any time to show or hide the calculator.',
-     '<div><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>G</kbd></div>']]}
+    ['Click Download for Windows, then open the file.',''],
+    ['If Windows says it protected your PC, click <b>More info</b>, then <b>Run anyway</b>.',''],
+    ['Click <b>Install</b>. The calculator opens when it’s done.',''],
+    ['Show or hide it any time from any app.','<div class="keys">'+WINKEYS+'</div>']]}
 };
 const how=document.getElementById('how');
+// Calculator: natural size comes from the frame itself; shown larger, scaled to the window.
+let nat=[234,302];
+function fitCalc(){
+  const k=Math.max(1,Math.min(1.7,(innerWidth-40)/nat[0],(innerHeight*0.55)/nat[1]));
+  const f=document.getElementById('calc'), w=document.getElementById('calcwrap');
+  f.style.width=nat[0]+'px'; f.style.height=nat[1]+'px'; f.style.transform='scale('+k+')';
+  w.style.width=nat[0]*k+'px'; w.style.height=nat[1]*k+'px';
+}
+addEventListener('message',e=>{ if(e.data&&e.data.calcSize){ nat=e.data.calcSize; fitCalc(); } });
+addEventListener('resize',fitCalc); fitCalc();
 function show(k){
   how.innerHTML=OS[k].how.map(([t,ui])=>'<li><span>'+t+'</span>'+(ui?'<div class="ui">'+ui+'</div>':'')+'</li>').join('');
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));

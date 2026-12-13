@@ -2,7 +2,7 @@
 <html><head><meta charset="utf-8">
 <style>
   html,body{margin:0;padding:0;background:transparent;overflow:hidden;-webkit-user-select:none;user-select:none;cursor:default}
-  body{padding:6px}
+  body{padding:6px 10px 14px}
   .calc{width:206px;background:#d3d3d5;border:1px solid #b9b9bb;border-radius:7px;padding:6px 7px 8px;
         box-shadow:0 3px 9px rgba(0,0,0,.35);font-family:Arial,Helvetica,sans-serif;outline:2px solid transparent;outline-offset:0}
   body.focused .calc{outline-color:#2f6fd0}
@@ -175,5 +175,8 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('focus',()=>document.body.classList.add('focused'));
 window.addEventListener('blur',()=>document.body.classList.remove('focused'));
 render();
+// When embedded (download page), report the real size so the frame fits it exactly.
+function reportSize(){ if(parent!==window) parent.postMessage({calcSize:[document.body.scrollWidth,document.body.scrollHeight]},'*') }
+window.addEventListener('load',reportSize); new ResizeObserver(reportSize).observe(document.body);
 </script>
 </body></html>
